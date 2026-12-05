@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VasuDev — Seamless Artist & Listener Experience</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              lime: '#B5E232',
+              purple: '#592ACF',
+              dark: '#070707',
+              card: 'rgba(255, 255, 255, 0.05)',
+              cardBorder: 'rgba(255, 255, 255, 0.12)'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #070707;
+      color: #FDFCFD;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(18, 18, 20, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-dock {
+      background: rgba(12, 12, 14, 0.85);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .vinyl-spin {
+      animation: spin 16s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+    }
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-lime {
+      box-shadow: 0 0 35px -5px rgba(181, 226, 50, 0.35);
+    }
+  </style>
+</head>
+<body class="relative min-h-screen selection:bg-brand-lime selection:text-black">
+
+  <div id="canvas-container"></div>
+
+  <!-- Hidden YouTube Player for Audio Streaming -->
+  <div id="yt-player-container" class="pointer-events-none fixed -top-[9999px] -left-[9999px] opacity-0">
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="relative z-20 flex items-center justify-between px-6 py-5 max-w-7xl mx-auto">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-lime to-brand-purple flex items-center justify-center font-extrabold text-black text-lg tracking-wider">
+        V
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">VasuDev</h1>
+        <span class="text-xs uppercase tracking-widest text-brand-lime font-semibold">Official Music</span>
+      </div>
+    </div>
+
+    <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-zinc-400">
+      <a href="#discover" class="text-white hover:text-brand-lime transition-colors">Discography</a>
+      <a href="#about" class="hover:text-brand-lime transition-colors">Biography</a>
+      <a href="#visuals" class="hover:text-brand-lime transition-colors">Visual Archive</a>
+      <a href="#socials" class="hover:text-brand-lime transition-colors">Connect</a>
+    </nav>
+
+    <div class="flex items-center space-x-3">
+      <a href="https://www.instagram.com/hello.its.vasudev/" target="_blank" rel="noopener noreferrer" 
+         class="p-2.5 rounded-full glass-panel hover:border-brand-lime/40 text-zinc-300 hover:text-brand-lime transition-all">
+        <i data-lucide="instagram" class="w-4 h-4"></i>
+      </a>
+      <a href="https://www.youtube.com/@vasudevofficialmusic" target="_blank" rel="noopener noreferrer"
+         class="p-2.5 rounded-full glass-panel hover:border-red-500/40 text-zinc-300 hover:text-red-400 transition-all">
+        <i data-lucide="youtube" class="w-4 h-4"></i>
+      </a>
+      <a href="https://www.youtube.com/@vasudevofficialmusic?sub_confirmation=1" target="_blank"
+         class="px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-full bg-brand-lime text-black hover:bg-white transition-all glow-lime">
+        Subscribe
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero & Featured 3D Showcase -->
+  <main class="relative z-10 max-w-7xl mx-auto px-6 pt-6 pb-36">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16">
+      
+      <!-- Artist Bio & Quick Stats -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full border border-brand-lime/30 bg-brand-lime/10 text-brand-lime text-xs font-semibold uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-brand-lime animate-ping"></span>
+          <span>Seamless Artist & Listener Stream</span>
+        </div>
+        <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
+          Sonic Odyssey by <span class="bg-gradient-to-r from-brand-lime via-white to-brand-purple bg-clip-text text-transparent">VasuDev</span>
+        </h2>
+        <p class="text-zinc-400 text-base md:text-lg max-w-xl leading-relaxed">
+          Bridging soulful storytelling, modern electronic fusion, and raw heartfelt lyrics. Listen straight from official releases with real-time 3D reactive visualization.
+        </p>
+
+        <!-- Dynamic Action Buttons -->
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <button id="hero-play-btn" onclick="togglePlay()" class="px-7 py-3.5 rounded-full bg-brand-lime text-black font-bold flex items-center space-x-3 hover:bg-white transition-all shadow-lg glow-lime">
+            <i id="hero-play-icon" data-lucide="play" class="w-5 h-5 fill-current"></i>
+            <span id="hero-play-text">Stream Now</span>
+          </button>
+          <a href="#discover" class="px-7 py-3.5 rounded-full glass-panel font-semibold hover:bg-white/10 transition-all">
+            Explore Tracks
+          </a>
+        </div>
+
+        <!-- Social Proof Chips -->
+        <div class="grid grid-cols-3 gap-4 pt-6 max-w-md">
+          <div class="glass-panel p-4 rounded-2xl">
+            <div class="text-2xl font-bold text-white">4+</div>
+            <div class="text-xs text-zinc-400 font-medium">Original Tracks</div>
+          </div>
+          <div class="glass-panel p-4 rounded-2xl">
+            <div class="text-2xl font-bold text-brand-lime">4K+</div>
+            <div class="text-xs text-zinc-400 font-medium">Community Views</div>
+          </div>
+          <div class="glass-panel p-4 rounded-2xl">
+            <div class="text-2xl font-bold text-brand-purple">3D</div>
+            <div class="text-xs text-zinc-400 font-medium">Interactive Audio</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Interactive Vinyl Stage -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="relative w-72 h-72 sm:w-80 sm:h-80 md:w-96 md:h-96">
+          <!-- Glass glow background ring -->
+          <div class="absolute inset-0 rounded-full bg-gradient-to-br from-brand-lime/20 via-brand-purple/20 to-transparent blur-3xl"></div>
+          
+          <!-- Vinyl Disc -->
+          <div id="vinyl-disc" class="w-full h-full rounded-full bg-gradient-to-tr from-zinc-950 via-zinc-900 to-zinc-950 p-3 shadow-2xl border border-zinc-800/80 vinyl-spin vinyl-paused flex items-center justify-center relative">
+            <!-- Concentric Grooves -->
+            <div class="w-full h-full rounded-full border border-zinc-800 flex items-center justify-center">
+              <div class="w-5/6 h-5/6 rounded-full border border-zinc-800/60 flex items-center justify-center">
+                <div class="w-2/3 h-2/3 rounded-full border border-zinc-700/40 flex items-center justify-center">
+                  <!-- Album Label Center -->
+                  <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-black relative shadow-inner">
+                    <img id="current-track-art" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80" alt="Current Album Cover" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/20"></div>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="w-6 h-6 rounded-full bg-black border-2 border-zinc-700"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stylus Arm Indicator -->
+          <div class="absolute -top-4 -right-2 glass-panel px-3 py-1.5 rounded-full text-[11px] font-mono tracking-wider text-brand-lime flex items-center space-x-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-brand-lime"></span>
+            <span id="player-status-badge">AUDIO ENGINE READY</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Discography Tracklist Section -->
+    <section id="discover" class="space-y-6 pt-8">
+      <div class="flex items-end justify-between border-b border-zinc-800/80 pb-4">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-brand-lime font-bold">Curated Playlist</span>
+          <h3 class="text-2xl font-bold tracking-tight">Official YouTube Audio Tracks</h3>
+        </div>
+        <span class="text-xs text-zinc-500">Tap any song to play immediately</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="track-container">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- Visual Story / Instagram Reel Elements -->
+    <section id="visuals" class="mt-20 space-y-6">
+      <div class="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+        <div>
+          <span class="text-xs uppercase tracking-widest text-brand-purple font-bold">Behind the Studio</span>
+          <h3 class="text-2xl font-bold tracking-tight">VasuDev Visual Feed</h3>
+        </div>
+        <a href="https://www.instagram.com/hello.its.vasudev/" target="_blank" class="text-xs text-brand-lime hover:underline flex items-center gap-1 font-semibold">
+          <span>@hello.its.vasudev</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="group relative rounded-2xl overflow-hidden aspect-[4/5] glass-panel border-white/5">
+          <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&auto=format&fit=crop&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+            <span class="text-xs font-medium text-zinc-300">Studio Sessions</span>
+          </div>
+        </div>
+        <div class="group relative rounded-2xl overflow-hidden aspect-[4/5] glass-panel border-white/5">
+          <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600&auto=format&fit=crop&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+            <span class="text-xs font-medium text-zinc-300">Live Recording</span>
+          </div>
+        </div>
+        <div class="group relative rounded-2xl overflow-hidden aspect-[4/5] glass-panel border-white/5">
+          <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&auto=format&fit=crop&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+            <span class="text-xs font-medium text-zinc-300">Electronic Vibe</span>
+          </div>
+        </div>
+        <div class="group relative rounded-2xl overflow-hidden aspect-[4/5] glass-panel border-white/5">
+          <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+            <span class="text-xs font-medium text-zinc-300">Acoustic Soul</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Glassmorphic Player Dock -->
+  <div class="fixed bottom-4 inset-x-4 max-w-4xl mx-auto z-40">
+    <div class="glass-dock rounded-2xl p-3 md:p-4 flex items-center justify-between gap-4">
+      
+      <!-- Current Song Info -->
+      <div class="flex items-center space-x-3 min-w-0 w-1/3">
+        <div class="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 border border-white/10">
+          <img id="dock-cover" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&auto=format&fit=crop&q=80" class="w-full h-full object-cover">
+        </div>
+        <div class="truncate">
+          <div id="dock-title" class="text-sm font-bold text-white truncate">Umeed Ki Kiran</div>
+          <div id="dock-artist" class="text-xs text-zinc-400 truncate">Vasu Dev • Official Music</div>
+        </div>
+      </div>
+
+      <!-- Controls & Timeline -->
+      <div class="flex flex-col items-center justify-center flex-1 max-w-md">
+        <div class="flex items-center space-x-5 mb-1.5">
+          <button onclick="prevTrack()" class="text-zinc-400 hover:text-white transition-colors">
+            <i data-lucide="skip-back" class="w-5 h-5"></i>
+          </button>
+          <button onclick="togglePlay()" id="dock-play-btn" class="w-10 h-10 rounded-full bg-brand-lime text-black flex items-center justify-center hover:scale-105 transition-transform glow-lime">
+            <i id="dock-play-icon" data-lucide="play" class="w-5 h-5 fill-current"></i>
+          </button>
+          <button onclick="nextTrack()" class="text-zinc-400 hover:text-white transition-colors">
+            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div class="w-full flex items-center space-x-2 text-[10px] text-zinc-500 font-mono">
+          <span id="curr-time">0:00</span>
+          <div class="relative flex-1 h-1.5 bg-zinc-800 rounded-full cursor-pointer overflow-hidden" id="seek-bar-container" onclick="seek(event)">
+            <div id="seek-bar" class="h-full bg-brand-lime rounded-full w-0 transition-all duration-100"></div>
+          </div>
+          <span id="total-time">2:41</span>
+        </div>
+      </div>
+
+      <!-- Volume & Secondary Actions -->
+      <div class="flex items-center justify-end space-x-3 w-1/3 text-zinc-400">
+        <button onclick="toggleMute()" class="hover:text-white transition-colors">
+          <i id="mute-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <div class="w-16 h-1 bg-zinc-800 rounded-full cursor-pointer relative hidden sm:block" onclick="setVolume(event)">
+          <div id="volume-bar" class="h-full bg-white rounded-full w-4/5"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Load YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    // Track Catalog from Official VasuDev releases
+    const tracks = [
+      {
+        id: "_1cVFHnBY2o",
+        title: "Umeed Ki Kiran (उम्मीद की किरन)",
+        subtitle: "Official Motivational Pop-Rock",
+        duration: "2:41",
+        cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&auto=format&fit=crop&q=80",
+        desc: "Dedicated to the fighters and dream chasers. Raw vocal energy and guitar riffs."
+      },
+      {
+        id: "uqgzL0Cnu9A",
+        title: "Zarurat (Official Music)",
+        subtitle: "Acoustic Melody & Lyrics",
+        duration: "2:31",
+        cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&auto=format&fit=crop&q=80",
+        desc: "Soulful acoustic rendition expressing longing, romance, and lyrical serenity."
+      },
+      {
+        id: "zslVSgpin24",
+        title: "Pakhandi (ft. Vasudev)",
+        subtitle: "Hindi Hip Hop / Urban Fusion",
+        duration: "3:09",
+        cover: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600&auto=format&fit=crop&q=80",
+        desc: "High energy contemporary beat mixed and mastered with modern synth punch."
+      },
+      {
+        id: "OFtFqbzJEUo",
+        title: "420 am in Indore (feat. Vasudev)",
+        subtitle: "Late Night Indie Trap",
+        duration: "1:33",
+        cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&auto=format&fit=crop&q=80",
+        desc: "Atmospheric textures capturing after-hours introspection and rhythm."
+      }
+    ];
+
+    let currentTrackIdx = 0;
+    let ytPlayer = null;
+    let isPlaying = false;
+    let progressTimer = null;
+
+    // Render Track Cards
+    const trackContainer = document.getElementById('track-container');
+    tracks.forEach((t, i) => {
+      const card = document.createElement('div');
+      card.className = `glass-panel p-4 rounded-2xl border border-white/5 hover:border-brand-lime/30 transition-all cursor-pointer group flex items-start space-x-4 ${i === 0 ? 'border-brand-lime/30 bg-white/5' : ''}`;
+      card.id = `track-card-${i}`;
+      card.onclick = () => selectTrack(i);
+      card.innerHTML = `
+        <div class="relative w-16 h-16 rounded-xl overflow-hidden flex-shrink-0">
+          <img src="${t.cover}" class="w-full h-full object-cover group-hover:scale-110 transition-transform">
+          <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <i data-lucide="play" class="w-6 h-6 text-brand-lime fill-brand-lime"></i>
+          </div>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-white truncate group-hover:text-brand-lime transition-colors">${t.title}</h4>
+            <span class="text-xs text-zinc-500 font-mono">${t.duration}</span>
+          </div>
+          <p class="text-xs text-brand-lime/80 font-medium mt-0.5">${t.subtitle}</p>
+          <p class="text-[11px] text-zinc-400 line-clamp-2 mt-1 leading-normal">${t.desc}</p>
+        </div>
+      `;
+      trackContainer.appendChild(card);
+    });
+
+    // YouTube IFrame API Callback
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('yt-player', {
+        height: '100',
+        width: '100',
+        videoId: tracks[currentTrackIdx].id,
+        playerVars: {
+          playsinline: 1,
+          controls: 0,
+          rel: 0,
+          modestbranding: 1
+        },
+        events: {
+          'onReady': onPlayerReady,
+          'onStateChange': onPlayerStateChange
+        }
+      });
+    }
+
+    function onPlayerReady() {
+      document.getElementById('player-status-badge').innerText = 'AUDIO ENGINE ONLINE';
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.PLAYING) {
+        setPlaybackUI(true);
+      } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+        setPlaybackUI(false);
+        if (event.data === YT.PlayerState.ENDED) {
+          nextTrack();
+        }
+      }
+    }
+
+    function togglePlay() {
+      if (!ytPlayer || !ytPlayer.playVideo) return;
+      if (isPlaying) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    }
+
+    function selectTrack(index) {
+      currentTrackIdx = index;
+      const t = tracks[index];
+      
+      // Update UI elements
+      document.getElementById('dock-title').innerText = t.title;
+      document.getElementById('dock-cover').src = t.cover;
+      document.getElementById('current-track-art').src = t.cover;
+      document.getElementById('total-time').innerText = t.duration;
+
+      // Update card highlighting
+      tracks.forEach((_, i) => {
+        const c = document.getElementById(`track-card-${i}`);
+        if (i === index) {
+          c.classList.add('border-brand-lime/40', 'bg-white/5');
+        } else {
+          c.classList.remove('border-brand-lime/40', 'bg-white/5');
+        }
+      });
+
+      if (ytPlayer && ytPlayer.loadVideoById) {
+        ytPlayer.loadVideoById(t.id);
+      }
+    }
+
+    function nextTrack() {
+      const nextIdx = (currentTrackIdx + 1) % tracks.length;
+      selectTrack(nextIdx);
+    }
+
+    function prevTrack() {
+      const prevIdx = (currentTrackIdx - 1 + tracks.length) % tracks.length;
+      selectTrack(prevIdx);
+    }
+
+    function setPlaybackUI(playing) {
+      isPlaying = playing;
+      const vinyl = document.getElementById('vinyl-disc');
+      const heroIcon = document.getElementById('hero-play-icon');
+      const dockIcon = document.getElementById('dock-play-icon');
+      const heroText = document.getElementById('hero-play-text');
+
+      if (playing) {
+        vinyl.classList.remove('vinyl-paused');
+        heroIcon.setAttribute('data-lucide', 'pause');
+        dockIcon.setAttribute('data-lucide', 'pause');
+        heroText.innerText = 'Pause Stream';
+        startProgressLoop();
+      } else {
+        vinyl.classList.add('vinyl-paused');
+        heroIcon.setAttribute('data-lucide', 'play');
+        dockIcon.setAttribute('data-lucide', 'play');
+        heroText.innerText = 'Stream Now';
+        clearInterval(progressTimer);
+      }
+      lucide.createIcons();
+    }
+
+    function startProgressLoop() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (!ytPlayer || !ytPlayer.getCurrentTime) return;
+        const cur = ytPlayer.getCurrentTime() || 0;
+        const dur = ytPlayer.getDuration() || 1;
+        const pct = (cur / dur) * 100;
+        document.getElementById('seek-bar').style.width = pct + '%';
+        document.getElementById('curr-time').innerText = formatTime(cur);
+      }, 500);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function seek(e) {
+      if (!ytPlayer || !ytPlayer.seekTo) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const pct = clickX / rect.width;
+      const dur = ytPlayer.getDuration() || 0;
+      ytPlayer.seekTo(dur * pct, true);
+    }
+
+    function toggleMute() {
+      if (!ytPlayer) return;
+      if (ytPlayer.isMuted()) {
+        ytPlayer.unMute();
+        document.getElementById('mute-icon').setAttribute('data-lucide', 'volume-2');
+      } else {
+        ytPlayer.mute();
+        document.getElementById('mute-icon').setAttribute('data-lucide', 'volume-x');
+      }
+      lucide.createIcons();
+    }
+
+    function setVolume(e) {
+      if (!ytPlayer) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      ytPlayer.setVolume(pct * 100);
+      document.getElementById('volume-bar').style.width = (pct * 100) + '%';
+    }
+
+    // ==========================================
+    // Three.js 3D Reactive Audio Sphere Visualizer
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 24;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Audio-reactive wireframe geodesic sphere
+    const geo = new THREE.IcosahedronGeometry(9, 3);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0x592ACF,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.28
+    });
+    const sphere = new THREE.Mesh(geo, mat);
+    sphere.position.set(12, 2, -4);
+    scene.add(sphere);
+
+    // Particle Swarm
+    const particleCount = 140;
+    const pGeo = new THREE.BufferGeometry();
+    const pos = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount * 3; i++) {
+      pos[i] = (Math.random() - 0.5) * 55;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: 0.14,
+      color: 0xB5E232,
+      transparent: true,
+      opacity: 0.65
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    let clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      
+      // Pulse scale and speed faster when track is playing
+      const pulseSpeed = isPlaying ? 2.4 : 0.8;
+      const scaleMultiplier = isPlaying ? 1 + Math.sin(elapsed * 4) * 0.06 : 1;
+
+      sphere.rotation.x = elapsed * 0.12 * pulseSpeed;
+      sphere.rotation.y = elapsed * 0.18 * pulseSpeed;
+      sphere.scale.set(scaleMultiplier, scaleMultiplier, scaleMultiplier);
+
+      particles.rotation.y = elapsed * 0.05 * pulseSpeed;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Initialize icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
